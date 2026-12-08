@@ -1,0 +1,93 @@
+name: airscope
+
+x-warehouse: &warehouse
+  AQI_DB_HOST: postgres
+  POSTGRES_DB: ${POSTGRES_DB:-aqi}
+  POSTGRES_USER: ${POSTGRES_USER:-aqi}
+  POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-aqi-local-dev}
+  OPENAQ_API_KEY: ${OPENAQ_API_KEY:-}
+  OPENAQ_MAX_STATIONS: ${OPENAQ_MAX_STATIONS:-3}
+  MLFLOW_TRACKING_URI: ${MLFLOW_DOCKER_URI:-}
+  AQI_TRACK: ${AQI_TRACK:-0}
+
+services:
+  postgres:
+    image: postgres:16
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-aqi}
+      POSTGRES_USER: ${POSTGRES_USER:-aqi}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-aqi-local-dev}
+    command: ["postgres", "-c", "shared_buffers=64MB", "-c", "max_connections=35"]
+    ports: ["127.0.0.1:${POSTGRES_PORT:-5432}:5432"]
+    volumes:
+      - pg_data:/var/lib/postgresql/data
+      - ./sql/schema.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB"]
+      interval: 5s
+      timeout: 3s
+      retries: 15
+
+  api:
+    build: {context: ., target: app}
+    environment: *warehouse
+    depends_on:
+      postgres: {condition: service_healthy}
+    ports: ["127.0.0.1:8000:8000"]
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/api/health', timeout=3)"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  trainer:
+    profiles: [tracking]
+    build: {context: ., target: tracking}
+    environment: *warehouse
+    depends_on:
+      postgres: {condition: service_healthy}
+    volumes: [trainer_data:/app/data]
+    entrypoint: ["python", "-m", "aqi"]
+    command: ["maintain", "--track"]
+
+  mlflow:
+    profiles: [tracking]
+    build: {context: ., target: tracking}
+    command: ["mlflow", "server", "--backend-store-uri", "sqlite:////app/data/tracking.sqlite3",
+              "--artifacts-destination", "/app/data/artifacts", "--serve-artifacts",
+              "--host", "0.0.0.0", "--workers", "1"]
+    ports: ["127.0.0.1:5000:5000"]
+    volumes: [mlflow_data:/app/data]
+
+  airflow:
+    profiles: [scheduler]
+    build: {context: ., target: scheduler}
+    environment:
+      <<: *warehouse
+      AIRFLOW__CORE__LOAD_EXAMPLES: "false"
+      AIRFLOW__CORE__EXECUTOR: SequentialExecutor
+      AIRFLOW__CORE__DAGS_ARE_PAUSED_AT_CREATION: "false"
+      AIRFLOW__CORE__PARALLELISM: "2"
+      AIRFLOW__WEBSERVER__WORKERS: "1"
+      AQI_CITIES: ${AQI_CITIES:-Bengaluru}
+    depends_on:
+      postgres: {condition: service_healthy}
+    ports: ["127.0.0.1:8080:8080"]
+    volumes:
+      - airflow_data:/opt/airflow/state
+
+  streamlit:
+    profiles: [visualization]
+    build: {context: ., target: reporting}
+    environment:
+      AQI_API_URL: http://api:8000
+    depends_on:
+      api: {condition: service_healthy}
+    ports: ["127.0.0.1:8501:8501"]
+
+volumes:
+  pg_data:
+  mlflow_data:
+  trainer_data:
+  airflow_data:
+

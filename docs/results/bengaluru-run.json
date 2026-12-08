@@ -1,0 +1,192 @@
+{
+  "latest": {
+    "date": "2026-12-05",
+    "aqi": 68,
+    "updated_at": "2026-12-06T06:04:11.235161+00:00",
+    "city": "Bengaluru",
+    "source": "cams",
+    "pollutants": {
+      "co": 487.79,
+      "no2": 20.25,
+      "o3": 65.46,
+      "pm10": 19.24,
+      "pm25": 18.01,
+      "so2": 7.7
+    },
+    "weather": {
+      "humidity": 63.88,
+      "precipitation": 0.0,
+      "temperature": 22.65,
+      "wind": 8.75
+    },
+    "subindices": {
+      "co": 6,
+      "no2": 32,
+      "o3": 48,
+      "pm10": 18,
+      "pm25": 68,
+      "so2": 6
+    },
+    "coverage": {
+      "co": 1,
+      "no2": 1,
+      "o3": 1,
+      "pm10": 1,
+      "pm25": 1,
+      "so2": 1
+    },
+    "provider_aqi_max": 66.0,
+    "dominant_pollutant": "pm25",
+    "category": "Moderate",
+    "color": "#dfb83d",
+    "advice": "Unusually sensitive people can reduce prolonged outdoor exertion if symptoms develop."
+  },
+  "weather": {
+    "city": "Bengaluru",
+    "date": "2026-12-05",
+    "updated_at": "2026-12-06T06:04:11.235161+00:00",
+    "values": {
+      "humidity": 63.88,
+      "precipitation": 0.0,
+      "temperature": 22.65,
+      "wind": 8.75
+    },
+    "source": "Open-Meteo weather archive / forecast model"
+  },
+  "models": {
+    "id": "db302f7cf83a4a47a675b3726262131b",
+    "winner": "Ridge Regression",
+    "trained_at": "2026-12-06T06:04:27.136771+00:00",
+    "city": "Bengaluru",
+    "source": "cams",
+    "scores": {
+      "Ridge Regression": {
+        "validation": {
+          "mae": 25.256083647140432,
+          "rmse": 30.10683259445116,
+          "r2": 0.004982250735151017
+        },
+        "test": {
+          "mae": 36.70328399482302,
+          "rmse": 43.16997010222189,
+          "r2": -0.13072470130172165
+        }
+      },
+      "Random Forest": {
+        "validation": {
+          "mae": 28.514025267749222,
+          "rmse": 31.829183715213816,
+          "r2": -0.11212011062706662
+        },
+        "test": {
+          "mae": 35.52529799610452,
+          "rmse": 41.213607226354505,
+          "r2": -0.030563222089853515
+        }
+      },
+      "XGBoost": {
+        "validation": {
+          "mae": 29.08398691813151,
+          "rmse": 33.635988654762755,
+          "r2": -0.2419642276096965
+        },
+        "test": {
+          "mae": 43.212345123291016,
+          "rmse": 48.244979736585705,
+          "r2": -0.4122046610495258
+        }
+      },
+      "Persistence": {
+        "validation": {
+          "mae": 23.733333333333334,
+          "rmse": 29.060855688250705,
+          "r2": 0.07291941102426724
+        },
+        "test": {
+          "mae": 33.0625,
+          "rmse": 43.54810558451424,
+          "r2": -0.15061999924159108
+        }
+      }
+    },
+    "feature_version": 1,
+    "splits": {
+      "train": {
+        "start": "2026-09-09",
+        "end": "2026-11-03",
+        "n": 56
+      },
+      "validation": {
+        "start": "2026-11-05",
+        "end": "2026-11-19",
+        "n": 15
+      },
+      "refit": {
+        "start": "2026-09-09",
+        "end": "2026-11-18",
+        "n": 71
+      },
+      "test": {
+        "start": "2026-11-20",
+        "end": "2026-12-05",
+        "n": 16
+      }
+    },
+    "registry": {
+      "name": "aqi-bengaluru-cams",
+      "version": 1,
+      "uri": "local SQLite"
+    }
+  },
+  "prediction": {
+    "city": "Bengaluru",
+    "source": "cams",
+    "date": "2026-12-07",
+    "aqi": 118,
+    "model": "Ridge Regression",
+    "model_id": "db302f7cf83a4a47a675b3726262131b",
+    "issued_at": "2026-12-06T06:05:25.079991+00:00",
+    "input_through": "2026-12-05",
+    "category": "Unhealthy for Sensitive Groups",
+    "color": "#ec913d",
+    "advice": "Sensitive groups should reduce prolonged or heavy outdoor exertion."
+  },
+  "pipeline": {
+    "latest_run": {
+      "id": "bb5ef69153614167a32271cf3d7c8a60",
+      "city": "Bengaluru",
+      "source": "cams",
+      "started": "2026-12-06T06:04:07.340270+00:00",
+      "ended": "2026-12-06T06:04:12.042784+00:00",
+      "status": "success",
+      "report": {
+        "start": "2026-09-07",
+        "end": "2026-12-05",
+        "received": 15120,
+        "requests": 3,
+        "valid": 15120,
+        "exclusions": {},
+        "weather": {
+          "received": 8640,
+          "valid": 8640,
+          "exclusions": {}
+        },
+        "aqi_days": 90,
+        "daily_rows": 90
+      }
+    },
+    "monitoring": {
+      "city": "Bengaluru",
+      "source": "cams",
+      "checked": "2026-12-06T06:05:25.079991+00:00",
+      "payload": {
+        "drift": {},
+        "live_mae": null,
+        "matched_forecasts": 0,
+        "action": "trained",
+        "model_id": "db302f7cf83a4a47a675b3726262131b",
+        "forecast_date": "2026-12-07"
+      }
+    }
+  }
+}

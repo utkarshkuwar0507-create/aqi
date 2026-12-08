@@ -1,0 +1,85 @@
+name: Test and build AirScope
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  portable:
+    strategy:
+      matrix:
+        runner: [windows-latest, ubuntu-latest]
+    runs-on: ${{ matrix.runner }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+      - run: pip install -r requirements.txt -r requirements-dev.txt
+      - run: python -m pytest -q
+      - run: node --check web/dashboard.js
+
+  warehouse:
+    runs-on: ubuntu-latest
+    services:
+      pg:
+        image: postgres:16
+        env:
+          POSTGRES_USER: aqi
+          POSTGRES_PASSWORD: ci-only
+          POSTGRES_DB: aqi
+        ports: ['5432:5432']
+        options: --health-cmd "pg_isready -U aqi" --health-interval 5s --health-timeout 3s --health-retries 15
+    env:
+      AQI_TEST_DATABASE_URL: postgresql+psycopg://aqi:ci-only@localhost:5432/aqi
+      POSTGRES_PORT: '55432'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+      - run: pip install -r requirements.txt -r requirements-dev.txt -r requirements-tracking.txt
+      - run: python -m pytest -q
+      - run: docker compose config --quiet
+      - run: docker build --target scheduler -t airscope-scheduler .
+      - run: docker run --rm airscope-scheduler bash -c 'airflow db migrate && airflow dags list | grep air_quality_daily'
+      - run: docker compose up -d --wait postgres api
+      - run: docker compose exec -T api python -m aqi demo --days 63
+      - run: curl --fail 'http://localhost:8000/api/prediction?source=demo'
+
+  image:
+    needs: [portable, warehouse]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/setup-buildx-action@v3
+      - uses: docker/metadata-action@v5
+        id: meta
+        with:
+          images: ghcr.io/${{ github.repository }}
+          tags: |
+            type=ref,event=tag
+            type=sha
+      - uses: docker/login-action@v3
+        if: startsWith(github.ref, 'refs/tags/v')
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - uses: docker/build-push-action@v6
+        with:
+          context: .
+          target: app
+          push: ${{ startsWith(github.ref, 'refs/tags/v') }}
+          tags: ${{ steps.meta.outputs.tags }}
+

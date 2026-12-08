@@ -1,0 +1,17 @@
+# Python 3.12 (Windows x64 or Linux x86_64)
+numpy==1.26.4
+pandas==2.2.3
+scipy==1.16.3
+scikit-learn==1.6.1
+xgboost==2.1.4; sys_platform == "win32"
+xgboost-cpu==2.1.4; sys_platform == "linux"
+fastapi==0.115.12
+uvicorn==0.34.2
+httpx==0.28.1
+python-dotenv==1.1.0
+SQLAlchemy==2.0.41
+psycopg[binary]==3.2.9
+filelock==3.18.0
+tzdata==2026.2
+threadpoolctl==3.6.0
+

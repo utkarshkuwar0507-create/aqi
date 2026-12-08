@@ -1,0 +1,10 @@
+.env
+.venv/
+data/
+mlruns/
+sites/
+tableau_exports/
+__pycache__/
+.pytest_cache/
+*.pyc
+

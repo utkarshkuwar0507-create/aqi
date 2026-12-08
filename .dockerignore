@@ -1,0 +1,10 @@
+.env
+.git
+.github
+data
+.venv
+**/__pycache__
+.pytest_cache
+mlruns
+tableau_exports
+

@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Explore India's air quality and next-day city forecasts, and look up countries and capitals on a world map.">
+  <meta name="color-scheme" content="dark light">
+  <title>AirScope | India AQI Observatory</title>
+  <link rel="stylesheet" href="/static/styles.css">
+  <link rel="stylesheet" href="/static/observatory.css">
+  <script src="/static/india.js" defer></script>
+  <script src="/static/dashboard.js" defer></script>
+  <script src="/static/world.js" defer></script>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to dashboard</a>
+<header class="masthead">
+  <div class="shell top">
+    <a class="brand" href="#dashboard"><span class="brandmark" aria-hidden="true">≋</span>AirScope</a>
+    <nav aria-label="Main navigation">
+      <a href="#dashboard" aria-current="page">Dashboard</a><a href="#library">Location library</a>
+      <a href="#world">WORLD MAP</a>
+    </nav>
+    <button id="theme" type="button" aria-label="Change color theme">Light mode</button>
+  </div>
+</header>
+<main class="shell" id="main">
+<div id="dashboard" class="view dashboard-view">
+  <section class="intro">
+    <div><p class="eyebrow">India air quality observatory</p><h1 id="heading">Bengaluru air quality</h1><p class="muted" id="provenance">US AQI · IST</p></div>
+    <div class="filters">
+      <label>City <select id="city"><option>Bengaluru</option></select></label>
+      <label>Data source <select id="source">
+        <option value="live">Live CAMS estimates</option><option value="study">Bengaluru study</option>
+        <option value="cams" hidden disabled>AirScope CAMS</option><option value="openaq" hidden disabled>OpenAQ stations</option>
+        <option value="demo" hidden disabled>Synthetic demo</option>
+      </select></label>
+    </div>
+  </section>
+  <p id="notice" class="notice" role="status" hidden></p>
+  <div class="observatory-grid">
+    <aside class="dashboard-rail">
+      <section class="card hero" aria-labelledby="latest-title">
+        <div class="card-head"><h2 id="latest-title">Current US AQI</h2><span id="observed" class="pill">—</span></div>
+        <div class="reading"><strong id="aqi">—</strong><div><span id="category" class="state">Awaiting data</span><p id="dominant" class="muted"></p></div></div>
+        <div class="scale" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+        <div class="ticks" aria-hidden="true"><span>Good</span><span>Hazardous</span></div>
+      </section>
+      <section class="card forecast" aria-labelledby="forecast-title">
+        <div class="card-head"><h2 id="forecast-title">Next-day forecast</h2><span id="forecast-mode" class="pill">CAMS</span></div>
+        <div class="reading"><strong id="forecast">—</strong><div><span id="forecast-category" class="state" hidden></span><p id="prediction-meta" class="muted"></p></div></div>
+        <p id="forecast-input" class="forecast-input muted"></p>
+      </section>
+      <section class="card footprint">
+        <h2>AQI across the selected period</h2>
+        <div class="ring-row"><div class="aqi-ring" id="aqi-ring" aria-hidden="true"><strong id="ring-total">—</strong></div><div id="ring-legend" class="ring-legend"></div></div>
+      </section>
+    </aside>
+    <div class="dashboard-center">
+      <section class="card map-panel">
+        <div class="card-head"><div><h2>India monitoring map</h2><p class="muted" id="map-location">Bengaluru · Karnataka</p></div><a class="text-link" href="#library">Browse locations</a></div>
+        <div class="map-surface">
+          <canvas id="dashboard-map" class="india-map selectable-map" role="img" aria-label="India map colored by each region's most populous cataloged city's US AQI. Select a state or use the selector below."></canvas>
+          <div id="dashboard-map-tip" class="map-tooltip" role="tooltip" hidden><strong></strong><span></span><b></b><small></small></div>
+        </div>
+        <ul class="aqi-map-key" aria-label="US AQI categories"></ul>
+        <div class="map-controls"><span class="muted">Colors show the live US AQI of each region’s most populous cataloged city.</span><label class="map-select">Browse by state<select id="dashboard-region"><option value="">Choose a state or territory</option></select></label></div>
+      </section>
+      <section class="card graph-card">
+        <div class="card-head chart-head"><div><h2>AQI history</h2><p class="muted" id="trend-caption">Daily peak US AQI</p></div>
+          <label>Period <select id="period"><option value="7">7 days</option><option value="30" selected>30 days</option><option value="90">90 days</option></select></label></div>
+        <div class="chart"><canvas id="trend" aria-label="Daily AQI history chart" role="img"></canvas></div>
+        <label class="scrub">Explore AQI by date <input type="range" id="trend-date" value="0" min="0" max="0"></label>
+        <p class="tooltip muted" id="trend-detail" aria-live="polite"></p>
+      </section>
+    </div>
+    <aside class="dashboard-rail">
+      <section class="card graph-card">
+        <div class="card-head chart-head"><div><h2>Pollutant trends</h2><p class="muted">Daily mean in µg/m³</p></div>
+          <label>Pollutant <select id="pollutant"></select></label></div>
+        <div class="chart chart-small"><canvas id="pollution" aria-label="Daily pollutant concentration chart" role="img"></canvas></div>
+        <label class="scrub">Explore by date <input type="range" id="pollution-date" value="0" min="0" max="0"></label>
+        <p class="tooltip muted" id="pollution-detail" aria-live="polite"></p>
+      </section>
+      <section class="card weather-card" aria-labelledby="weather-title">
+        <div class="card-head"><div><h2 id="weather-title">Daily weather</h2><p id="weather-date" class="muted"></p></div></div>
+        <dl class="weather"><div><dt>Temperature</dt><dd id="temperature">—</dd></div><div><dt>Humidity</dt><dd id="humidity">—</dd></div><div><dt>Wind speed</dt><dd id="wind">—</dd></div><div><dt>Precipitation</dt><dd id="precipitation">—</dd></div></dl>
+      </section>
+      <section class="card">
+        <h2>WORLD MAP</h2>
+        <p class="dashboard-copy muted">Compare live air quality for countries and capitals.</p>
+        <a class="text-link" href="#world">Explore the world map</a>
+      </section>
+    </aside>
+  </div>
+  <footer class="footer">
+    <div><p id="updated"></p><p id="pipeline" class="muted"></p></div>
+    <div class="footer-actions"><span id="download-status" role="status"></span><button id="download" type="button" disabled>Download CSV</button><a id="api-docs" href="/docs" hidden>API docs</a></div>
+  </footer>
+</div>
+
+<div id="library" class="view library-view" hidden>
+  <section class="intro">
+    <div><p class="eyebrow">Country and state library</p><h1>Explore India</h1><p class="muted">Find a city or filter by state or union territory.</p></div>
+    <div class="filters library-filters"><label>State or union territory<select id="region-filter"><option value="">All India</option></select></label><label>Find a place<input id="place-search" type="search" placeholder="Search cities and towns" autocomplete="off"></label></div>
+  </section>
+  <div class="library-grid">
+    <section class="card map-panel"><div class="card-head"><div><h2 id="library-map-title">India AQI map</h2><p class="muted">State colors show main-city AQI. Dots mark locations in the city list.</p></div></div>
+      <div class="map-surface">
+        <canvas id="library-map" class="india-map library-map selectable-map" role="img" aria-label="India map colored by main-city US AQI. Select a state or use the state filter above."></canvas>
+        <div id="library-map-tip" class="map-tooltip" role="tooltip" hidden><strong></strong><span></span><b></b><small></small></div>
+      </div>
+      <ul class="aqi-map-key" aria-label="US AQI categories"></ul>
+      <p class="map-coverage muted" id="map-coverage">Loading city catalog…</p>
+    </section>
+    <section class="card region-card"><h2>State &amp; territory overview</h2><p id="region-total" class="muted"></p><p class="muted region-note">AQI is shown for each listed representative city.</p><div class="region-list" id="region-list"></div></section>
+  </div>
+  <section class="card city-card" id="city-list">
+    <div class="card-head"><div><h2 id="city-list-title" tabindex="-1">City and town readings</h2><p id="city-results" class="muted" role="status">Loading city catalog…</p></div><button type="button" id="refresh-places">Refresh AQI</button></div>
+    <div class="table-wrap"><table><thead><tr><th scope="col">City or town</th><th scope="col">State or territory</th><th scope="col">US AQI</th><th scope="col">As of (IST)</th></tr></thead><tbody id="place-rows"></tbody></table></div>
+    <div class="pagination"><button type="button" id="previous-places" disabled>Previous</button><span id="page-counter"></span><button type="button" id="next-places" disabled>Next</button></div>
+  </section>
+</div>
+
+<div id="world" class="view" hidden>
+  <section class="intro">
+    <div><p class="eyebrow">Global air quality</p><h1>WORLD MAP</h1><p class="muted">Select a country or capital to see current US AQI.</p></div>
+    <label>Find a country or capital<input id="country-search" type="search" autocomplete="off" placeholder="e.g. Kenya or Nairobi"></label>
+  </section>
+  <div class="library-grid">
+    <section class="card map-panel">
+      <div class="card-head"><h2>World map</h2><p id="world-hover" class="muted">Select a country</p></div>
+      <div class="map-surface">
+        <canvas id="world-map" class="india-map world-map selectable-map" role="img" aria-label="Interactive world map. Country areas and capital markers are colored by separate AQI readings. The country directory supports keyboard selection."></canvas>
+        <div id="world-map-readings" class="world-map-readings" aria-hidden="true" hidden></div>
+      </div>
+      <ul class="aqi-map-key" aria-label="US AQI categories"></ul>
+      <p class="map-coverage muted">Country colors use the most populous cataloged city. Capital dots use each capital’s own estimate.</p>
+      <div id="world-selection" class="world-selection" role="status">Choose a country to see its AQI and capital readings.</div>
+    </section>
+    <section class="card">
+      <h2>Countries and capitals</h2><p id="country-count" class="muted" role="status">Loading directory…</p>
+      <ul id="country-list" class="country-list"></ul>
+    </section>
+  </div>
+</div>
+
+<footer class="data-credits"><a href="https://open-meteo.com/en/docs/air-quality-api">Open-Meteo air quality</a> · <a href="https://atmosphere.copernicus.eu/">Copernicus CAMS</a> · <a href="https://www.geonames.org/export/">GeoNames</a> · <a href="https://www.geoboundaries.org/api/current/gbOpen/IND/ADM1/">DataMeet / geoBoundaries</a> · <a href="https://www.naturalearthdata.com/downloads/110m-cultural-vectors/110m-admin-0-countries/">Natural Earth</a></footer>
+</main>
+</body>
+</html>
